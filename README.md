@@ -23,6 +23,7 @@
 - [Архитектура](#-архитектура)
 - [Как это работает](#-как-это-работает)
 - [Dead-letter маршрутизация](#-dead-letter-маршрутизация)
+- [Очереди Prank BFF](#-очереди-prank-bff)
 - [Быстрый старт](#-быстрый-старт)
 - [Makefile](#-makefile)
 - [Деплой через GitHub Actions](#-деплой-через-github-actions)
@@ -95,6 +96,32 @@ routing key, а `dlx` был связан с `dlq` только с пустым 
 Динамические per-server сущности (`mc.dlx.<id>`, `mc.server.<id>` и др.) под политики
 не попадают: шаблоны политик ограничены точными именами статических очередей,
 у мода свой DLX и своя DLQ.
+
+---
+
+## 🤖 Очереди Prank BFF
+
+В vhost `/mc-gateway` декларативно создаются очереди Prank BFF:
+
+- `mc.gateway.prank-results` — результаты событий Prank BFF;
+- `mc.gateway.prank-cooldown-expired` — истечение cooldown.
+
+Параметры обеих очередей: `durable: true`, `auto_delete: false`,
+`arguments: {}`. Аргументы должны оставаться **пустыми**: BFF объявляет
+очереди через `declare_queue(name, durable=True)` без arguments, и любые
+`x-*`-аргументы в definitions приведут к `PRECONDITION_FAILED` при повторном
+объявлении и запуске consumer'а. При необходимости лимиты/DLX задаются
+отдельными policies (policy не влияет на эквивалентность объявления), но по
+умолчанию для этих очередей политик нет.
+
+Bindings к `mc.commands.<server_id>` по routing keys `event.prank.result` и
+`event.cooldown.expired` в definitions **не перечисляются**: per-server
+exchange'и динамические (их объявляет мод/JDILib), а связывание выполняет сам
+Prank BFF при старте. В definitions заданы только сами очереди, поэтому на
+чистом брокере они видны в Management UI сразу после импорта definitions.
+
+После изменения definitions примените `make reload-definitions` — обычный
+`make restart` definitions не переимпортирует.
 
 ---
 

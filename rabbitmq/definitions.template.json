@@ -109,6 +109,20 @@
       }
     },
     {
+      "name": "mc.gateway.prank-results",
+      "vhost": "/mc-gateway",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "mc.gateway.prank-cooldown-expired",
+      "vhost": "/mc-gateway",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
       "name": "dlq",
       "vhost": "/stream-game",
       "durable": true,
