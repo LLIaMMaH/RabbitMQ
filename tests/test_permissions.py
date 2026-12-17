@@ -74,6 +74,17 @@ class PermissionInvariantTest(unittest.TestCase):
                                  "mc.gatewayX", "other.dlx.3"):
                     self.assertFalse(self.matches(pattern, resource), (pattern, resource))
 
+    def test_mc_gateway_allows_prank_bff_queues(self):
+        queues = (
+            "mc.gateway.prank-results",
+            "mc.gateway.prank-cooldown-expired",
+        )
+        for action in ("configure", "read", "write"):
+            pattern = self.pattern("mc_gateway", "/mc-gateway", action)
+            with self.subTest(action=action):
+                for queue in queues:
+                    self.assertTrue(self.matches(pattern, queue), (pattern, queue))
+
     def test_stream_game_dlx_suffix_is_a_dot_then_anything(self):
         for action in ("configure", "read"):
             pattern = self.pattern("stream_game", "/stream-game", action)
